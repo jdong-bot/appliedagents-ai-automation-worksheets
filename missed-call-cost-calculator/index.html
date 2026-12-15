@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <title>Missed call cost calculator | AppliedAgents</title>
+  <meta name="description" content="Model the value of answering more missed calls and slow enquiries. Allow for jobs already won, direct costs and how many replies you can improve.">
+  <link rel="icon" href="./shared/aa-favicon.svg">
+  <link rel="canonical" href="https://jdong-bot.github.io/appliedagents-ai-automation-worksheets/missed-call-cost-calculator/">
+  <meta property="og:title" content="Missed call cost calculator | AppliedAgents">
+  <meta property="og:description" content="Model the value of answering more missed calls and slow enquiries. Allow for jobs already won, direct costs and how many replies you can improve.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jdong-bot.github.io/appliedagents-ai-automation-worksheets/missed-call-cost-calculator/">
+  <meta name="theme-color" content="#193c34">
+  <link rel="preload" href="./shared/albert-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./shared/tools.css">
+  <script type="module" src="./calls/app.js"></script>
+</head>
+<body class="calls">
+  <header><div class="wrap top">
+    <a class="brand" href="https://www.appliedagents.com.au/"><img src="./shared/aa-favicon.svg" alt="" width="38" height="38">AppliedAgents</a>
+    <a class="library" href="https://jdong-bot.github.io/appliedagents-ai-automation-worksheets/">Free worksheets <span aria-hidden="true">↗</span></a>
+  </div></header>
+  <main class="wrap">
+    <h1>Missed call cost calculator</h1>
+    <p class="intro">What could faster replies be worth? Use a month of missed calls and slow enquiries to work out a budget for a better response.</p>
+    <noscript>Enable JavaScript to use this tool. Your entries stay in your browser.</noscript>
+    <div class="workspace">
+  <form id="details" autocomplete="off">
+    <div class="row"><h2>One month of enquiries</h2><button type="button" class="reset" id="reset-fields">Reset example</button></div>
+    <p class="help">These are sample figures. Count each potential job once, even if the customer called and emailed.</p>
+    <div class="pair">
+      <label>Missed calls<input type="number" id="calls" min="0" step="1" value="15" required></label>
+      <label>Other slow replies<input type="number" id="slow" min="0" step="1" value="5" required></label>
+    </div>
+    <label>Jobs already won from those enquiries<input id="won" type="number" min="0" value="2" step="1" required></label>
+    <label>Win rate for prompt replies (%)<input type="number" id="rate" min="0" max="100" step="any" value="30" required></label>
+    <label>Share you can answer sooner (%)<input type="number" id="reach" min="0" max="100" step="any" value="50" required></label>
+    <div class="pair">
+      <label>Sale per job ($)<input type="number" id="amount" min="0" step="0.01" value="600" required></label>
+      <label>Direct cost per job ($)<input type="number" id="cost" min="0" step="0.01" value="250" required></label>
+    </div>
+    <p class="hint">Use Australian dollars excluding GST. Include materials and any extra labour needed for the job.</p>
+    <p id="error" class="error" role="alert" hidden></p>
+    <a class="jump" href="#output">See your estimate <span aria-hidden="true">↓</span></a>
+  </form>
+  <section class="panel" tabindex="-1" id="output" aria-label="Monthly estimate">
+    <div id="invalid" hidden>Check your figures to see an estimate.</div>
+    <div id="result">
+      <div class="summary" role="status">
+        <h2>Monthly value after direct costs</h2>
+        <strong class="value" id="contribution"></strong>
+        <p id="interpret"></p>
+      </div>
+      <dl>
+        <div><dt>Distinct enquiries</dt><dd id="total"></dd></div>
+        <div><dt>Extra jobs in this scenario</dt><dd id="jobs"></dd></div>
+        <div><dt>Extra sales</dt><dd id="sales"></dd></div>
+        <div><dt>Extra direct costs</dt><dd id="expense"></dd></div>
+      </dl>
+      <p class="math" id="math"></p>
+      <div class="actions"><button id="save" class="primary">Download estimate</button></div>
+    </div>
+  </section>
+</div>
+<section class="notes">
+  <h2>How to check the estimate</h2>
+  <p>Pick a month old enough for the jobs to have closed. Exclude spam, repeat calls and work you couldn’t take. For slow replies, choose a cut-off that fits your business and use it consistently.</p>
+  <p>Compare similar jobs from the same sources. The calculator applies your prompt win rate to all the enquiries, subtracts jobs you already won and scales any positive gap by the share you can reach sooner. A fraction of a job is a monthly average.</p>
+  <p>Price, availability and the type of work can also explain a gap. Try returning calls sooner for a few weeks. Compare what you actually win and deduct extra staffing, setup and software costs before deciding what to spend.</p>
+</section>
+
+  </main>
+  <footer class="wrap">
+    <p>Your entries stay in this tab. Refresh to start again.</p>
+    <a href="https://www.appliedagents.com.au/resources/plumbing-enquiry-follow-up/">See a worked example of following up missed enquiries <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>
