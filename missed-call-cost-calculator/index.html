@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-  <title>Missed call cost calculator | AppliedAgents</title>
-  <meta name="description" content="Model the value of answering more missed calls and slow enquiries. Allow for jobs already won, direct costs and how many replies you can improve.">
+  <title>Missed call cost calculator | AI receptionist break-even</title>
+  <meta name="description" content="Would an AI receptionist pay for itself? Compare your quote with jobs won by callback, setup fees and direct costs. Free calculator and call log in AUD.">
   <link rel="icon" href="./shared/aa-favicon.svg">
   <link rel="canonical" href="https://jdong-bot.github.io/appliedagents-ai-automation-worksheets/missed-call-cost-calculator/">
-  <meta property="og:title" content="Missed call cost calculator | AppliedAgents">
-  <meta property="og:description" content="Model the value of answering more missed calls and slow enquiries. Allow for jobs already won, direct costs and how many replies you can improve.">
+  <meta property="og:title" content="Missed call cost calculator | AI receptionist break-even">
+  <meta property="og:description" content="Would an AI receptionist pay for itself? Compare your quote with jobs won by callback, setup fees and direct costs. Free calculator and call log in AUD.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jdong-bot.github.io/appliedagents-ai-automation-worksheets/missed-call-cost-calculator/">
   <meta name="theme-color" content="#193c34">
   <link rel="preload" href="./shared/albert-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./shared/tools.css">
+  <link rel="stylesheet" href="./calls/guide.css">
   <script type="module" src="./calls/app.js"></script>
 </head>
 <body class="calls">
@@ -24,24 +25,35 @@
   </div></header>
   <main class="wrap">
     <h1>Missed call cost calculator</h1>
-    <p class="intro">What could faster replies be worth? Use a month of missed calls and slow enquiries to work out a budget for a better response.</p>
+    <p class="intro">Would an AI receptionist pay for itself? Check how many extra jobs you need to cover the quote, allowing for work you already win by calling back.</p>
     <noscript>Enable JavaScript to use this tool. Your entries stay in your browser.</noscript>
-    <div class="workspace">
+    <nav aria-label="On this page" class="shortcuts">
+  <a href="#worth-it">See a worked example</a>
+  <a href="#check-calls">Get the call log</a>
+  <a href="#method">Check the formula</a>
+</nav>
+<div class="workspace">
   <form id="details" autocomplete="off">
     <div class="row"><h2>One month of enquiries</h2><button type="button" class="reset" id="reset-fields">Reset example</button></div>
-    <p class="help">These are sample figures. Count each potential job once, even if the customer called and emailed.</p>
+    <p class="help">These are example figures in AUD. Count each potential job once. Include any GST you can’t claim in your costs.</p>
     <div class="pair">
-      <label>Missed calls<input type="number" id="calls" min="0" step="1" value="15" required></label>
-      <label>Other slow replies<input type="number" id="slow" min="0" step="1" value="5" required></label>
+      <label>Missed calls<input type="number" id="calls" min="0" step="1" value="20" required></label>
+      <label>Other slow replies<input type="number" id="slow" min="0" step="1" value="0" required></label>
     </div>
     <label>Jobs already won from those enquiries<input id="won" type="number" min="0" value="2" step="1" required></label>
     <label>Win rate for prompt replies (%)<input type="number" id="rate" min="0" max="100" step="any" value="30" required></label>
-    <label>Share you can answer sooner (%)<input type="number" id="reach" min="0" max="100" step="any" value="50" required></label>
+    <label>Share of the gap you could recover (%)<input type="number" id="reach" min="0" max="100" step="any" value="50" required></label>
+    <p class="hint">If prompt replies usually win six jobs and you won two, the gap is four. Enter 50 if you could recover two of those four.</p>
     <div class="pair">
       <label>Sale per job ($)<input type="number" id="amount" min="0" step="0.01" value="600" required></label>
       <label>Direct cost per job ($)<input type="number" id="cost" min="0" step="0.01" value="250" required></label>
     </div>
-    <p class="hint">Use Australian dollars excluding GST. Include materials and any extra labour needed for the job.</p>
+    <p class="hint">Include materials and any extra labour needed for the job.</p>
+    <div class="pair">
+      <label>Monthly service cost ($)<input type="number" id="monthly" min="0" step="0.01" value="340" required></label>
+      <label>One-off setup ($)<input type="number" id="setup" min="0" step="0.01" value="720" required></label>
+    </div>
+    <p class="hint">Include expected call charges and extra admin time. We assume you keep the service for a full year and spread setup over 12 months.</p>
     <p id="error" class="error" role="alert" hidden></p>
     <a class="jump" href="#output">See your estimate <span aria-hidden="true">↓</span></a>
   </form>
@@ -49,8 +61,8 @@
     <div id="invalid" hidden>Check your figures to see an estimate.</div>
     <div id="result">
       <div class="summary" role="status">
-        <h2>Monthly value after direct costs</h2>
-        <strong class="value" id="contribution"></strong>
+        <h2>Monthly balance after service costs</h2>
+        <strong class="value" id="balance"></strong>
         <p id="interpret"></p>
       </div>
       <dl>
@@ -58,23 +70,52 @@
         <div><dt>Extra jobs in this scenario</dt><dd id="jobs"></dd></div>
         <div><dt>Extra sales</dt><dd id="sales"></dd></div>
         <div><dt>Extra direct costs</dt><dd id="expense"></dd></div>
+        <div><dt>After direct costs</dt><dd id="contribution"></dd></div>
+        <div><dt>Service and share of setup</dt><dd id="service"></dd></div>
       </dl>
+      <p id="threshold"></p>
       <p class="math" id="math"></p>
       <div class="actions"><button id="save" class="primary">Download estimate</button></div>
     </div>
   </section>
 </div>
-<section class="notes">
-  <h2>How to check the estimate</h2>
-  <p>Pick a month old enough for the jobs to have closed. Exclude spam, repeat calls and work you couldn’t take. For slow replies, choose a cut-off that fits your business and use it consistently.</p>
-  <p>Compare similar jobs from the same sources. The calculator applies your prompt win rate to all the enquiries, subtracts jobs you already won and scales any positive gap by the share you can reach sooner. A fraction of a job is a monthly average.</p>
-  <p>Price, availability and the type of work can also explain a gap. Try returning calls sooner for a few weeks. Compare what you actually win and deduct extra staffing, setup and software costs before deciding what to spend.</p>
+<article class="calls-guide" aria-labelledby="worth-it">
+  <div>
+    <h2 id="worth-it">Would an AI receptionist pay for itself?</h2>
+    <p>Say a quote works out to $400 a month and each job leaves $350 after labour and materials. One extra job a month falls $50 short. Two leave $300 after the bill. The question is how many of those jobs you’d win anyway.</p>
+    <p>Take a plumber who missed 20 different job enquiries last month. On similar calls answered promptly, the plumber wins three jobs in ten. That would be six jobs out of 20. Suppose faster replies could recover half the gap between six and the jobs already won.</p>
+    <div class="scenarios">
+      <section><h3>You already win two by calling back</h3><p>Half the gap of four is two extra jobs. At $350 each, that leaves $700 to cover the service.</p><strong>$300 ahead</strong></section>
+      <section><h3>You already win four by calling back</h3><p>Half the gap of two is one extra job. That leaves only $350 to cover the same bill.</p><strong>$50 short</strong></section>
+    </div>
+    <p>This fictional quote is $340 a month plus $720 upfront, in Australian dollars before GST. Each $600 job costs $250 to do. Fourteen extra jobs across the year would cover the $4,800 bill, even if some months are quiet.</p>
+    <p>Only keeping it for three months? If you can cancel without extra fees, you’d still pay the full setup fee. That’s $1,740 for three months, or $580 a month. If you keep it for a second year at $340 a month with no new setup fee, one extra job a month leaves $10.</p>
+    <p>Use your own quote. If it charges by the minute, price a busy month and include transfers and extra minutes. The <a id="compare-prices" href="https://www.appliedagents.com.au/resources/ai-receptionist-australia/?utm_source=github_pages&amp;utm_medium=referral&amp;utm_campaign=missed_call_calculator">Australian AI receptionist price comparison</a> shows how to compare per-call and per-minute plans.</p>
+  </div>
+  <section class="call-log">
+    <h2 id="check-calls">Which missed calls should you count?</h2>
+    <ol>
+      <li><strong>Match the hours on the quote.</strong> If it only covers evenings, leave out daytime calls. In ServiceM8 Phone, the <a href="https://support.servicem8.com/help-center/servicem8-add-ons/servicem8-phone/managing-call-response-rates-with-servicem8-phone-reports">Missed Calls report</a> separates business hours from after hours.</li>
+      <li><strong>Count each enquiry once.</strong> One person calling three times about the same leak is one enquiry. Exclude spam, existing jobs and work you couldn’t take. Leave other slow replies at zero for a calls-only plan.</li>
+      <li><strong>Check the outcome.</strong> Use a month old enough to know which quotes were accepted. Count every job you already won from those enquiries, however the customer came back. If faster callbacks from your team close the gap, you may already have the fix.</li>
+    </ol>
+    <a class="log" id="log" href="./calls/missed-call-log.csv" download="missed-call-log.csv">Download a blank call log <span>CSV · 20 rows</span></a>
+    <p>Use a row number in place of customer details. Keep the completed log on your device.</p>
+  </section>
+</article>
+<section class="method">
+  <h2 id="method">How the calculator works</h2>
+  <p>We multiply distinct enquiries by your win rate on comparable calls answered promptly. We subtract the jobs already won, then apply the share of the remaining gap you think you can recover. A negative gap counts as zero. A fraction of a job represents an average over several months.</p>
+  <p>Each extra job contributes its sale price less direct costs. We deduct the monthly service bill and one twelfth of setup. To find the break-even point, we divide the cost by the amount left per job and round up to a whole job. See <a href="https://www.business.qld.gov.au/running-business/finance/essentials/break-even-profit">Business Queensland’s break-even guide</a>.</p>
+  <p>Use the amount you keep from a sale. Include any tax you can’t recover in your costs. The <a href="https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit">ATO explains when GST credits apply</a>.</p>
+  <p>Try recovering 25% of the gap instead of 50%. If the decision changes, test it with a short trial. Price, job type and availability can also explain a lower win rate. Compare completed jobs and actual bills before committing to a longer contract.</p>
+  <p><small>Worked example by AppliedAgents. Sources checked 16 December 2026. The prices and win rates are examples for you to replace with your own.</small></p>
 </section>
 
   </main>
   <footer class="wrap">
     <p>Your entries stay in this tab. Refresh to start again.</p>
-    <a href="https://www.appliedagents.com.au/resources/plumbing-enquiry-follow-up/">See a worked example of following up missed enquiries <span aria-hidden="true">↗</span></a>
+    <a href="https://www.appliedagents.com.au/resources/plumbing-enquiry-follow-up/">How a plumber can follow up missed calls <span aria-hidden="true">↗</span></a>
   </footer>
 </body>
 </html>
